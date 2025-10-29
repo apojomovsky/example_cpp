@@ -1,11 +1,10 @@
-version: '3.8'
 services:
   dev:
     build:
       context: .
+      # This block correctly reads the exported env vars
       args:
-        # Use host's USER, UID, and GID, with fallbacks
-        - UNAME=${USER:-user}
+        - UNAME=${UNAME:-user}
         - UID=${UID:-1000}
         - GID=${GID:-1000}
     image: my-cpp-dev-environment:latest
@@ -15,7 +14,7 @@ services:
       # Mount build directory for persistent artifacts
       - ./build:${PWD}/build
     working_dir: ${PWD}
-    # Run the container as the host user
+    # This 'user' directive also reads the exported env vars
     user: "${UID:-1000}:${GID:-1000}"
 
   debug:
