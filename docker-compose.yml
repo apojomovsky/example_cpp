@@ -8,6 +8,8 @@ services:
         - UID=${UID:-1000}
         - GID=${GID:-1000}
     image: my-cpp-dev-environment:latest
+    # Add init: true to handle signals like Ctrl+C correctly
+    init: true
     volumes:
       # Mount project directory to the *same path* inside the container
       - ${PWD}:${PWD}
@@ -20,6 +22,8 @@ services:
   debug:
     # This service is for running gdbserver
     image: my-cpp-dev-environment:latest
+    # Add init: true here as well
+    init: true
     volumes:
       - ${PWD}:${PWD}
       - ./build:${PWD}/build
@@ -31,4 +35,5 @@ services:
       - "SYS_PTRACE" # Required for gdb
     security_opt:
       - "seccomp=unconfined" # Required for gdb
-    command: gdbserver :1234 ./build/my_executable
+    # Add --once to tell gdbserver to exit after one connection
+    command: gdbserver --once :1234 ./build/my_executable
