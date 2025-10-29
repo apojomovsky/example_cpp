@@ -1,3 +1,7 @@
+ARG UNAME=alexis
+ARG UID=1000
+ARG GID=1000
+
 FROM ubuntu:24.04
 
 # Install dependencies
@@ -10,17 +14,5 @@ RUN apt-get update && \
     gdbserver
 
 # Create a non-root user
-RUN useradd -ms /bin/bash user
-USER user
-
-WORKDIR /home/user/project
-
-# Copy source code
-COPY . .
-
-# Build the project
-RUN cmake -B build -S .
-RUN cmake --build build
-
-# Set the entrypoint
-ENTRYPOINT ["./build/my_executable"]
+RUN groupadd -g $GID $UNAME && \
+    useradd -ms /bin/bash -u $UID -g $GID $UNAME

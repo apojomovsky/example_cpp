@@ -1,0 +1,35 @@
+version: '3.8'
+services:
+  dev:
+    build:
+      context: .
+      args:
+        # Use host's USER, UID, and GID, with fallbacks
+        - UNAME=${USER:-user}
+        - UID=${UID:-1000}
+        - GID=${GID:-1000}
+    image: my-cpp-dev-environment:latest
+    volumes:
+      # Mount project directory to the *same path* inside the container
+      - ${PWD}:${PWD}
+      # Mount build directory for persistent artifacts
+      - ./build:${PWD}/build
+    working_dir: ${PWD}
+    # Run the container as the host user
+    user: "${UID:-1000}:${GID:-1000}"
+
+  debug:
+    # This service is for running gdbserver
+    image: my-cpp-dev-environment:latest
+    volumes:
+      - ${PWD}:${PWD}
+      - ./build:${PWD}/build
+    working_dir: ${PWD}
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "1234:1234"
+    cap_add:
+      - "SYS_PTRACE" # Required for gdb
+    security_opt:
+      - "seccomp=unconfined" # Required for gdb
+    command: gdbserver :1234 ./build/my_executable
